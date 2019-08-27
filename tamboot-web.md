@@ -3,7 +3,7 @@
 * [概述](#概述)
 * [ResponseBodyDecorator](#ResponseBodyDecorator)
 * [@IgnoreResponseWrapper](#IgnoreResponseWrapper)
-* [更多配置](#更多配置)
+* [配置信息](#配置信息)
 
 ## 概述
 
@@ -20,7 +20,7 @@
 开发者可通过将`@IgnoreResponseWrapper`注解添加在controller方法上，来跳过对接口返回结果的包装，直接返回原始数据。
 
 
-## 更多配置
+## 配置信息
 
 参考Spring Boot的配置[spring.mvc.*](https://docs.spring.io/spring-boot/docs/2.1.5.RELEASE/reference/htmlsingle/#common-application-properties)和[WebMvcProperties](https://github.com/spring-projects/spring-boot/blob/v2.1.5.RELEASE/spring-boot-project/spring-boot-autoconfigure/src/main/java/org/springframework/boot/autoconfigure/web/servlet/WebMvcProperties.java)。
 
