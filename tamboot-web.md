@@ -2,7 +2,7 @@
 
 * [概述](#概述)
 * [ResponseBodyDecorator](#ResponseBodyDecorator)
-* [@IgnoreResponseWrapper](#@IgnoreResponseWrapper)
+* [@IgnoreResponseWrapper](#IgnoreResponseWrapper)
 * [更多配置](#更多配置)
 
 ## 概述
