@@ -4,7 +4,7 @@
 * [创建定时任务](#创建定时任务)
 * [配置定时任务](#配置定时任务)
 * [JobDataRepository](#JobDataRepository)
-* [更多配置](#更多配置)
+* [配置信息](#配置信息)
 
 ## 概述
 
@@ -48,7 +48,7 @@ tamboot:
 `JobDataRepository`的功能是存储任务数据，默认的实现是`InMemoryJobDataRepository`，从配置文件中加载任务数据。开发者可以实现自己的`JobDataRepository`，比如从数据库中加载任务数据。
 
 
-## 更多配置
+## 配置信息
 
 参数|说明|类型|默认值
 -----|-----|-----|-----
