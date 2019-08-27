@@ -9,7 +9,7 @@
 * [事务消息](#事务消息)
 * [事件消息](#事件消息)
 * [更多配置](#更多配置)
-* [更多功能](#更多功能)
+* [其他功能](#其他功能)
 
 
 ## 概述
@@ -334,6 +334,6 @@ rocketmq.event.consumerThreadMin|消费事件消息的最小线程数|Integer|1
 rocketmq.event.consumerThreadMax|消费事件消息的最大线程数|Integer|1
 
 
-## 更多功能
+## 其他功能
 
-更多功能可调用`TambootRocketMQTemplate#getDelegate()`。
+其他功能可调用`TambootRocketMQTemplate#getDelegate()`。
