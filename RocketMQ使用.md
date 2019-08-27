@@ -32,7 +32,7 @@ tamboot-rocketmq-client模块基于[rocketmq-spring](https://github.com/apache/r
 rocketmq:
   name-server: 127.0.0.1:9876
   producer:
-    group: gid-sample-producer
+    group: tamboot
 ```
 
 
@@ -55,7 +55,7 @@ public class TestServiceImpl implements TestService {
         msg.setAmount(new BigDecimal(200));
         msg.setOrderTime(new Date());
         msg.setUserId(888888l);
-        rocketMQTemplate.syncSend("simple-topic", msg);
+        rocketMQTemplate.syncSend("Topic_Simple", msg);
     }
 }
 ```
@@ -66,27 +66,24 @@ public class TestServiceImpl implements TestService {
 
 ```java
 @Component
-@RocketMQMessageListener(topic = "simple-topic", consumerGroup = "gid-sample-consumer_simple-topic")
+@RocketMQMessageListener(topic = "Topic_Simple", consumerGroup = "GID_Tamboot_Simple")
 public class SimpleMessageListener implements RocketMQListener<SimpleMessage>, RocketMQPushConsumerLifecycleListener {
     private static final Logger logger = LoggerFactory.getLogger(SimpleMessageListener.class);
 
     private AtomicInteger consumeTimes = new AtomicInteger(0);
 
-    @Autowired
-    private AppRocketMQProperties appRocketMQProperties;
-
-    public void onMessage(SimpleMessage orderMessage) {
+    public void onMessage(SimpleMessage message) {
         if (consumeTimes.getAndIncrement() % 2 == 0) {
             logger.error("try to consume later");
             throw new BusinessException("consume later");
         }
-        logger.info("receive simple message: {}", JsonMapper.nonNullMapper().toJson(orderMessage));
+        logger.info("receive simple message: {}", JsonMapper.nonNullMapper().toJson(message));
     }
 
     public void prepareStart(DefaultMQPushConsumer consumer) {
         //可以在此处，根据配置文件信息来设置消息消费者的参数
-        consumer.setConsumeThreadMin(appRocketMQProperties.getSimpleMessage().getConsumeThreadMin());
-        consumer.setConsumeThreadMax(appRocketMQProperties.getSimpleMessage().getConsumeThreadMax());
+        consumer.setConsumeThreadMin(2);
+        consumer.setConsumeThreadMax(2);
     }
 }
 ```
@@ -112,7 +109,7 @@ public class TestServiceImpl implements TestService {
                 msg.setOrderNo("NO" + orderNo);
                 msg.setSequence(sequence);
                 //第3个能数"orderNo"表示：orderNo字段相同的消息保持有序
-                rocketMQTemplate.syncSendOrderly("order-topic", msg, "orderNo");
+                rocketMQTemplate.syncSendOrderly("Topic_Orderly", msg, "orderNo");
             }
         }
     }
@@ -123,12 +120,9 @@ public class TestServiceImpl implements TestService {
 
 ```java
 @Component
-@RocketMQMessageListener(topic = "order-topic", consumerGroup = "gid-sample-consumer_order-topic", consumeMode = ConsumeMode.ORDERLY)
+@RocketMQMessageListener(topic = "Topic_Orderly", consumerGroup = "GID_Tamboot_Orderly", consumeMode = ConsumeMode.ORDERLY)
 public class OrderlyMessageListener implements RocketMQListener<OrderlyMessage>,RocketMQPushConsumerLifecycleListener {
     private static final Logger logger = LoggerFactory.getLogger(OrderlyMessageListener.class);
-
-    @Autowired
-    private AppRocketMQProperties appRocketMQProperties;
 
     @Override
     public void onMessage(OrderlyMessage message) {
@@ -137,8 +131,8 @@ public class OrderlyMessageListener implements RocketMQListener<OrderlyMessage>,
 
     @Override
     public void prepareStart(DefaultMQPushConsumer consumer) {
-        consumer.setConsumeThreadMin(appRocketMQProperties.getOrderlyMessage().getConsumeThreadMin());
-        consumer.setConsumeThreadMax(appRocketMQProperties.getOrderlyMessage().getConsumeThreadMax());
+        consumer.setConsumeThreadMin(2);
+        consumer.setConsumeThreadMax(2);
     }
 }
 ```
@@ -154,13 +148,17 @@ public class OrderlyMessageListener implements RocketMQListener<OrderlyMessage>,
 #### 发送延时消息
 
 ```java
-@Autowired
-private TambootRocketMQTemplate rocketMQTemplate;
+@Service
+public class TestServiceImpl implements TestService {
+    @Autowired
+    private TambootRocketMQTemplate rocketMQTemplate;
 
-public void sendDelay() {
-    DelayMessage msg = new DelayMessage();
-    msg.setCreateTime(new Date());
-    rocketMQTemplate.syncSendWithDelay("delay-topic", msg, MessageDelayLevel.DELAY_30S);
+    @Override
+    public void sendDelay() {
+        DelayMessage msg = new DelayMessage();
+        msg.setCreateTime(new Date());
+        rocketMQTemplate.syncSendWithDelay("Topic_Delay", msg, MessageDelayLevel.DELAY_30S);
+    }
 }
 ```
 
@@ -182,18 +180,19 @@ public void sendDelay() {
 发送消息后，消息处于半事务状态，该状态下消息不会被消费者消费。
 
 ```java
-@Autowired
-private TambootRocketMQTemplate rocketMQTemplate;
-
-public void sendTransaction() {
-    TransactionMessage payload = new TransactionMessage();
-    payload.setSequence(1);
-    Message<TransactionMessage> message = MessageBuilder
-        .withPayload(payload)
-        .setHeader("msgType", TransactionMessage.class.getName())
-        .setHeader("orderNo", "NO789798798798987")
-        .build();
-    rocketMQTemplate.syncSendInTransaction("transaction-topic", message, null);
+@Service
+public class TestServiceImpl implements TestService {
+    @Autowired
+    private TambootRocketMQTemplate rocketMQTemplate;
+ 
+    @Override
+    public void sendTransaction() {
+        TxMessage message = new TxMessage();
+        message.setField1("field1");
+        message.setField2("field2");
+        Long checkParams = 1234l;
+        rocketMQTemplate.syncSendInTransaction("Topic_Transaction", message, checkParams);
+    }
 }
 ```
 
@@ -207,34 +206,20 @@ public void sendTransaction() {
 通过回查事务消息，来确认事务消息是否能被消费者消费。
 
 ```java
-@RocketMQTransactionListener
-public class ProducerTransactionListener implements RocketMQLocalTransactionListener {
-    private static final Logger logger = LoggerFactory.getLogger(ProducerTransactionListener.class);
-
-    private AtomicInteger checkTimes = new AtomicInteger(1);
-
-    @Override
-    public RocketMQLocalTransactionState executeLocalTransaction(Message msg, Object arg) {
-        return RocketMQLocalTransactionState.UNKNOWN;
-    }
+@Component
+public class TxMessageChecker extends TransactionMessageChecker<TxMessage, Long> {
+    @Autowired
+    private TestTxMessageService testTxMessageService;
 
     @Override
-    public RocketMQLocalTransactionState checkLocalTransaction(Message msg) {
-        MessageHeaders headers = msg.getHeaders();
-        String msgType = (String) headers.get("msgType");
-
-        if (TransactionMessage.class.getName().equals(msgType)) {
-            return checkForTransactionMessage(headers);
-        } else {
+    protected RocketMQLocalTransactionState doCheck(Long checkParams) {
+        if (checkParams == null) {
             return RocketMQLocalTransactionState.ROLLBACK;
         }
-    }
-
-    private RocketMQLocalTransactionState checkForTransactionMessage(MessageHeaders headers) {
-        String orderNo = (String) headers.get("orderNo");
-        int times = checkTimes.getAndIncrement();
-        logger.info("check transaction message, times: {}, orderNo: {}", times, orderNo);
-        if (times % 5 == 0) {
+        
+        //根据checkParams判断本地事务是否已经执行成功
+        boolean success = testTxMessageService.isLocalTxSuccess(checkParams);
+        if (success) {
             return RocketMQLocalTransactionState.COMMIT;
         }
 
