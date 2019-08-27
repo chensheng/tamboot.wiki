@@ -9,6 +9,7 @@
 * [AuthenticationEntryPoint](#AuthenticationEntryPoint)
 * [AccessDeniedHandler](#AccessDeniedHandler)
 * [TambootAuthenticationService](#TambootAuthenticationService)
+* [配置信息](#配置信息)
 
 ## 概述
 
@@ -116,3 +117,14 @@ public class WxmpServiceImpl implements WxmpService {
 	}
 }
 ```
+
+## 配置信息
+
+参数|说明|类型|默认值
+-----|-----|-----|-----
+spring.security.useRedisRepo|是否使用redis来保存登录凭证、访问权限等系统安全有关的数据。默认为false，表示将这些数据保存在本地内存中。|Boolean|false
+spring.security.loginPath|登录接口地址。如果该项未配置，则系统内置的登录接口不可用，开发者可实现自己的登录接口。|String|
+spring.security.ignoringAntMatchers|绕过权限检查的接口请求地址，采用ant path格式。比如一些接口数据不需要用户登录就能访问，则可通过该配置项绕过权限检查。|String[]|
+spring.security.interceptAntMatcher|检查权限时，只检查满足指定ant path格式的接口请求地址，其它地址均绕过。默认为空，表示检查除了ignoringAntMatchers外的所有接口地址。|String|
+spring.security.tokenExpirySeconds|登录凭证失效时长，单位:秒，默认为一个月。|Integer|2592000
+spring.security.rejectPublicInvocations|当系统未配置访问权限信息时，是否拒绝所有的接口访问请求。|Boolean|true
