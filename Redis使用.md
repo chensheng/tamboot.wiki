@@ -61,7 +61,7 @@ public class CustomRedisTemplate extends TambootRedisTemplate<CustomRedisNamespa
     @Autowired
     private RedisTemplate redisTemplate;
 
-    public SecurityRedisTemplate() {
+    public CustomRedisTemplate() {
         super(redisTemplate);
     }
 
