@@ -8,6 +8,7 @@
 * [延时消息](#延时消息)
 * [事务消息](#事务消息)
 * [事件消息](#事件消息)
+* [更多配置](#更多配置)
 * [更多功能](#更多功能)
 
 
@@ -302,6 +303,28 @@ public class TestEventHandler extends EventHandler<TestEvent> {
     }
 }
 ```
+
+## 更多配置
+
+参数|说明|类型|默认值
+----|----|----|----
+rocketmq.nameServer|rocketmq的name server地址，格式：host:port;host:port|String|
+rocketmq.accessChannel|可选值为LOCAL、CLOUD|String|
+rocketmq.producer.group|消息生产者组，无实际作用|String|
+rocketmq.producer.sendMessageTimeout|发送消息的超时时间。单位：毫秒|Integer|3000
+rocketmq.producer.compressMessageBodyThreshold|当消息体大小大于该值时，对消息体进行压缩。单位: byte|Integer|4*1024
+rocketmq.producer.retryTimesWhenSendFailed|同步发送消息的重试次数|Integer|2
+rocketmq.producer.retryTimesWhenSendAsyncFailed|异步发送消息的重试次数|Integer|3
+rocketmq.producer.retryNextServer|当出现发送消息失败时，是否尝试使用另一个broker|Boolean|false
+rocketmq.producer.maxMessageSize|允许发送的最大消息大小。单位：byte|Integer|4*1024*1024
+rocketmq.producer.accessKey|权限校验时用到的accessKey|String|
+rocketmq.producer.secretKey|权限校验时用到的secretKey|String|
+rocketmq.producer.enableMsgTrace|是否开启消息轨迹|Boolean|true
+rocketmq.producer.customizedTraceTopic|消息轨迹使用的topic|String|RMQ_SYS_TRACE_TOPIC
+
+
+
+
 
 
 ## 更多功能
