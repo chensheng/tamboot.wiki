@@ -257,7 +257,7 @@ rocketmq:
 public class TestEvent extends Event {
     @Override
     protected String type() {
-        return "TEST_AGENT";
+        return "TEST";
     }
 
     private String info;
