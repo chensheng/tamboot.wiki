@@ -315,6 +315,8 @@ private static final long serialVersionUID = 3514782545721387801L;
 * [数据库自增ID](#数据库自增id)
 * [@InsertConfig](#insertconfig)
 * [@UpdateConfig](#updateconfig)
+* [InsertStrategy](#InsertStrategy)
+* [UpdateStrategy](#UpdateStrategy)
 
 #### 配置参数
 
@@ -377,4 +379,13 @@ overrideColumn|当Model的通用字段有值时，是否使用框架生成的值
 columnAndFieldMapping|指定数据库字段与Model字段的映射关系。大部分情况下该项无需配置，框架会自动将下划线命名的数据库字段映射为驼峰标识的Model字段。例：{"USER_NAME", "userName"}|String[]|
 versionLock|是否开启乐观锁功能。默认true，表示开启。|Boolean|true
 ignoreInterceptor|是否绕过对update语句的拦截。如果绕过，则框架不会自动处理Model的通用字段，开发者需手动设置这些字段。|Boolean|false
+
+#### InsertStrategy
+
+默认的`InsertStrategy`实现是`SnowFlakeIdInsertStrategy`，该策略主要实现了分布式ID的自动插入功能。开发者可自定义策略（比如自动插入创建时间、创建人等信息）来替换默认策略，建议自定义策略继承自`SnowFlakeIdInsertStrategy`。可参考`tamboot-webapp`模块的`CreateInfoInsertStrategy`。
+
+#### UpdateStrategy
+
+默认的`UpdateStrategy`实现是`VersionLockUpdateStrategy`，该策略主要实现了乐观锁的功能。开发者可自定义策略（比如插入修改时间、修改人等信息）来替换默认策略，建议自定义策略继承自`VersionLockUpdateStrategy`。可参考`tamboot-webapp`模块的`ModifyInfoUpdateStrategy`。
+
 
