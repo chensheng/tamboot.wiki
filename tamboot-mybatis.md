@@ -1,4 +1,5 @@
-# Mybatis使用
+# tamboot-mybatis
+
 * [概述](#概述)
 * [引入模块](#引入模块)
 * [通用Mapper](#通用mapper)
