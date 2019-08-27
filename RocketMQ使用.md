@@ -321,10 +321,17 @@ rocketmq.producer.accessKey|权限校验时用到的accessKey|String|
 rocketmq.producer.secretKey|权限校验时用到的secretKey|String|
 rocketmq.producer.enableMsgTrace|是否开启消息轨迹|Boolean|true
 rocketmq.producer.customizedTraceTopic|消息轨迹使用的topic|String|RMQ_SYS_TRACE_TOPIC
-
-
-
-
+rocketmq.tx-producer.group|事务消息生产者组。当用到事务消息时必须定义，事务回查线程会根据该值来检查事务消息。|String|
+rocketmq.tx-producer.corePoolSize|事务回查线程池初始线程数|Integer|1
+rocketmq.tx-producer.maximumPoolSize|事务回查线程池最大线程数|Integer|1
+rocketmq.tx-producer.keepAliveTime|事务回查线程空闲时间。单位：毫秒|Long|60*1000
+rocketmq.tx-producer.blockingQueueSize|事务回查最大排队数|Integer|2000
+rocketmq.tx-producer.*|其他属性可参考rocketmq.producer.*||
+rocketmq.event.topic|事件消息使用的topic|String|
+rocketmq.event.tag|事件消息的tag|String|*
+rocketmq.event.consumerGroup|事件消息的消费者组|String|
+rocketmq.event.consumerThreadMin|消费事件消息的最小线程数|Integer|1
+rocketmq.event.consumerThreadMax|消费事件消息的最大线程数|Integer|1
 
 
 ## 更多功能
