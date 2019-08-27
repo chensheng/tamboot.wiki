@@ -7,6 +7,7 @@
 * [有序消息](#有序消息)
 * [延时消息](#延时消息)
 * [事务消息](#事务消息)
+* [事件消息](#事件消息)
 * [更多功能](#更多功能)
 
 
@@ -227,6 +228,81 @@ public class TxMessageChecker extends TransactionMessageChecker<TxMessage, Long>
     }
 }
 ```
+
+## 事件消息
+
+系统中可能存在若干异步事件处理逻辑，而且这些异步事件的优先级相近，如果单独为每个异步事件定义一个consumer，会造成资源的浪费。为了解决这个问题，框架封装了事件消息，使用一个consumer来处理这些异步事件。
+
+* [添加事件配置](#添加事件配置)
+* [定义事件](#定义事件)
+* [发送事件](#发送事件)
+* [接收事件](#接收事件)
+
+#### 添加事件配置
+
+```yml
+rocketmq:
+  name-server: 127.0.0.1:9876
+  producer:
+    group: tamboot
+  event:
+    topic: Topic_Event
+    tag: Tag_TestApp
+    consumerGroup: GID_TestApp_Event
+```
+
+#### 定义事件
+
+```java
+public class TestEvent extends Event {
+    @Override
+    protected String type() {
+        return "TEST_AGENT";
+    }
+
+    private String info;
+    
+    public String getInfo() {
+        return info;
+    }
+    
+    public void setInfo(String info) {
+        this.info = info;
+    }
+}
+```
+
+#### 发送事件
+
+```java
+@Service
+public class TestServiceImpl implements TestService {
+    @Autowired
+    private TambootRocketMQTemplate rocketMQTemplate;
+ 
+    @Override
+    public void sendEvent() {
+        TestEvent event = new TestEvent();
+        event.setInfo("test");
+        rocketMQTemplate.syncSendLocalEvent(event);
+    }
+}
+```
+
+#### 接收事件
+
+```java
+@Component
+public class TestEventHandler extends EventHandler<TestEvent> {
+    private static final Logger logger = LoggerFactory.getLogger(TestEventHandler.class);
+
+    @Override
+    protected void doHandle(TestEvent event) {
+        logger.info("Receive test event {}", JsonMapper.nonNullMapper().toJson(event));
+    }
+}
+```
+
 
 ## 更多功能
 
