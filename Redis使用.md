@@ -56,12 +56,8 @@ public enum CustomRedisNamespace {
 开发者需继承`TambootRedisTemplate`，并将其注册为spring的bean。
 
 ```java
-@Component
 public class CustomRedisTemplate extends TambootRedisTemplate<CustomRedisNamespace> {
-    @Autowired
-    private RedisTemplate redisTemplate;
-
-    public CustomRedisTemplate() {
+    public CustomRedisTemplate(RedisTemplate redisTemplate) {
         super(redisTemplate);
     }
 
@@ -69,6 +65,16 @@ public class CustomRedisTemplate extends TambootRedisTemplate<CustomRedisNamespa
     protected String resolveNamespaceValue(CustomRedisNamespace namespace) {
         return "customApp:" + namespace.getCode();
     }
+}
+```
+
+```java
+@Configuration
+public class CustomConfig {
+    @Bean
+    public CustomRedisTemplate customRedisTemplate(RedisTemplate redisTemplate) {
+        return new CustomerRedisTemplate(redisTemplate);
+    } 
 }
 ```
 
