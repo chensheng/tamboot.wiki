@@ -5,6 +5,7 @@
 * [通用Mapper](#通用mapper)
 * [自定义Mapper](#自定义mapper)
 * [自动生成Model](#自动生成model)
+* [配置信息](#配置信息)
 * [进阶用法](#进阶用法)
 
 
@@ -307,18 +308,7 @@ private static final long serialVersionUID = 3514782545721387801L;
 * mbg.jdbcPassword：可选，数据库密码，默认值为Aa123456。
 
 
-## 进阶用法
-
-开发者可通过在Mapper的方法上添加@InsertConfig和@UpdateConfig注解来进行一些高级配置，比如关闭自动生成分布式ID、指定主键字段、指定数据库字段与Model字段映射关系。
-
-* [配置参数](#配置参数)
-* [数据库自增ID](#数据库自增id)
-* [@InsertConfig](#insertconfig)
-* [@UpdateConfig](#updateconfig)
-* [InsertStrategy](#InsertStrategy)
-* [UpdateStrategy](#UpdateStrategy)
-
-#### 配置参数
+## 配置信息
 
 参数|说明|类型|默认值
 -----|-----|-----|-----
@@ -330,6 +320,16 @@ mybatis.snowFlake.generatorStartTime|id生成器的开始时间的毫秒数，�
 mybatis.configuration.mapUnderscoreToCamelCase|自动将数据库表中带下划线的字段与Model中的驼峰命名的字段对应起来，使用本框架需设为true。|Boolean|false
 mybatis.*|更多的配置可参考[MybatisProperties](https://github.com/mybatis/spring-boot-starter/blob/master/mybatis-spring-boot-autoconfigure/src/main/java/org/mybatis/spring/boot/autoconfigure/MybatisProperties.java)和[mybatis设置](http://www.mybatis.org/mybatis-3/zh/configuration.html#settings)||
 
+
+## 进阶用法
+
+开发者可通过在Mapper的方法上添加@InsertConfig和@UpdateConfig注解来进行一些高级配置，比如关闭自动生成分布式ID、指定主键字段、指定数据库字段与Model字段映射关系。
+
+* [数据库自增ID](#数据库自增id)
+* [@InsertConfig](#insertconfig)
+* [@UpdateConfig](#updateconfig)
+* [InsertStrategy](#InsertStrategy)
+* [UpdateStrategy](#UpdateStrategy)
 
 #### 数据库自增ID
 
